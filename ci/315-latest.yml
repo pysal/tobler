@@ -2,12 +2,12 @@ name: test
 channels:
   - conda-forge
 dependencies:
-  - python=3.12
+  - python=3.15
   - astropy
   - dask
   - dask-geopandas
-  - geopandas
-  - h3-py<4
+  - geopandas>=1
+  - h3-py
   - joblib
   - jupyterlab
   - libpysal
@@ -17,9 +17,9 @@ dependencies:
   - rasterstats
   - scikit-learn
   - scipy
-  - pointpats
   - statsmodels
   - tqdm
+  - pointpats
   - codecov
   - coverage
   - pytest
