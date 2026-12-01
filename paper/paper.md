@@ -32,6 +32,11 @@ authors:
   orcid: "0000-0002-6274-1619"
   equal-contrib: true
   affiliation: 6
+reviewers:
+- github: Zeitsperre
+  given-names: Trevor James
+  surname: Smith
+  orcid: "0000-0001-5393-8359"
 bibliography: paper.bib
 affiliations:
 - name: University of California, Irvine
