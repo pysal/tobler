@@ -37,6 +37,10 @@ reviewers:
   given-names: Trevor James
   surname: Smith
   orcid: "0000-0001-5393-8359"
+- github: JazHamiltonX22
+  given-names: Jaz
+  surname: Hamilton
+  orcid: 0009-0007-1502-7029
 bibliography: paper.bib
 affiliations:
 - name: University of California, Irvine
