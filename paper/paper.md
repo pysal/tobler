@@ -41,6 +41,10 @@ reviewers:
   given-names: Jaz
   surname: Hamilton
   orcid: 0009-0007-1502-7029
+- github: YahorKliutsuk
+  given-names: Yahor
+  surname: Kliutsuk
+  orcid: "0009-0006-4035-7065"
 bibliography: paper.bib
 affiliations:
 - name: University of California, Irvine
