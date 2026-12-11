@@ -71,4 +71,5 @@ Utility Functions
    :toctree: generated/
 
    h3fy
+   h3_resolution
    dot_density

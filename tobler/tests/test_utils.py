@@ -7,8 +7,9 @@ import pytest
 from libpysal.examples import load_example
 from numpy.testing import assert_almost_equal
 from packaging.version import Version
+from shapely.geometry import box
 
-from tobler.util import h3fy
+from tobler.util import h3_resolution, h3fy
 
 PY312 = platform.python_version_tuple()[:2] == ("3", "12")
 GPD11 = Version(geopandas.__version__) >= Version("1.1")
@@ -87,3 +88,62 @@ def test_h3_multipoly():
 
     va = h3fy(va)
     assert_almost_equal(va.area.sum(), 102888497504.47836, decimal=0)
+
+
+def _squares(side_m, n=4, crs=32610):
+    """Return n adjacent squares of the given side length (meters) in UTM 10N."""
+    x0, y0 = 600_000, 4_270_000
+    geoms = [
+        box(x0 + i * side_m, y0, x0 + (i + 1) * side_m, y0 + side_m) for i in range(n)
+    ]
+    return geopandas.GeoDataFrame(geometry=geoms, crs=crs)
+
+
+@pytest.mark.parametrize(
+    ("area_km2", "expected"),
+    [(36, 6), (5, 7), (0.75, 8), (0.1, 9)],
+)
+def test_h3_resolution_known_areas(area_km2, expected):
+    side = (area_km2 * 1e6) ** 0.5
+    assert h3_resolution(_squares(side)) == expected
+
+
+def test_h3_resolution_methods(sac1):
+    assert h3_resolution(sac1, "mean") == 6
+    assert h3_resolution(sac1, "median") == 7
+    assert h3_resolution(sac1, "count") == 6
+
+
+def test_h3_resolution_count_overlap():
+    # 16 identical stacked squares: the mean area is one square, but the
+    # dissolved area per polygon is 1/16 of it (more than one h3 level smaller)
+    sq = _squares(6000, n=1)
+    stacked = geopandas.GeoDataFrame(geometry=list(sq.geometry) * 16, crs=sq.crs)
+    assert h3_resolution(stacked, "count") > h3_resolution(stacked, "mean")
+
+
+def test_h3_resolution_crs_invariant(sac1):
+    assert h3_resolution(sac1.to_crs(32610), "median") == h3_resolution(sac1, "median")
+
+
+def test_h3_resolution_bad_method(sac1):
+    with pytest.raises(ValueError, match="must be one of"):
+        h3_resolution(sac1, "auto")
+    with pytest.raises(ValueError, match="must be one of"):
+        h3fy(sac1, resolution="auto")
+
+
+def test_h3_resolution_nocrs(sac1):
+    with pytest.raises(ValueError, match="CRS"):
+        h3_resolution(sac1.set_crs(None, allow_override=True))
+
+
+def test_h3fy_string_resolution(sac1):
+    assert len(h3fy(sac1, resolution="mean", return_geoms=False)) == 364
+    assert len(h3fy(sac1, resolution="median", return_geoms=False)) == 2559
+
+
+def test_h3fy_string_resolution_buffer(sac1):
+    sac_hex = h3fy(sac1.to_crs(32610), resolution="mean", buffer=True)
+    assert sac_hex.crs.equals(sac1.to_crs(32610).crs)
+    assert sac_hex.union_all().contains(sac1.to_crs(32610).union_all())
