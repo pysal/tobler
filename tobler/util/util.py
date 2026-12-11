@@ -8,9 +8,10 @@ import numpy as np
 import pandas
 import shapely
 from packaging.version import Version
+from pyproj import Transformer
 from shapely.geometry import Polygon
 
-__all__ = ["h3fy", "circumradius"]
+__all__ = ["h3fy", "h3_resolution", "circumradius"]
 
 
 def _h3lt4(p) -> bool:
@@ -43,6 +44,80 @@ def circumradius(resolution):
     if _h3lt4(h3):
         return h3.edge_length(resolution, "m")
     return h3.average_hexagon_edge_length(resolution, "m")
+
+
+_RESOLUTION_METHODS = ("mean", "median", "count")
+
+
+def h3_resolution(source, method="mean"):
+    """Find the h3 resolution whose hexagons best match the size of source polygons.
+
+    Source areas are measured in an equal-area projection (EPSG:6933) and
+    compared with the area of the h3 cell containing the centroid of the source
+    at each resolution (0-15). Because h3 cell areas shrink by a factor of ~7
+    per resolution, the best match is the one minimizing the absolute
+    difference of the log areas.
+
+    Parameters
+    ----------
+    source : geopandas.GeoDataFrame
+        GeoDataFrame of (multi)polygons with a valid CRS
+    method : {"mean", "median", "count"}, default="mean"
+        how to define the target hexagon area:
+
+        - "mean": the mean area of the source polygons
+        - "median": the median area of the source polygons
+        - "count": the area of the dissolved source divided by the number of
+          source polygons, so the hexgrid has roughly as many cells as `source`
+          has rows. This differs from "mean" only if the polygons overlap.
+
+    Returns
+    -------
+    int
+        h3 resolution
+    """
+    try:
+        import h3
+    except ImportError as err:
+        raise ImportError(
+            "This function requires the `h3` library. "
+            "You can install it with `conda install h3-py` or "
+            "`pip install h3`"
+        ) from err
+    if method not in _RESOLUTION_METHODS:
+        raise ValueError(
+            f"`method` must be one of {_RESOLUTION_METHODS}, got {method!r}"
+        )
+    if source.crs is None:
+        raise ValueError(
+            "source geodataframe must have a valid CRS set before using this function"
+        )
+    geoms = source.geometry
+    geoms = geoms[~(geoms.is_empty | geoms.isna())]
+    if len(geoms) == 0:
+        raise ValueError("source geodataframe contains no geometries")
+
+    geoms = geoms.to_crs(6933)
+    if method == "mean":
+        target = geoms.area.mean()
+    elif method == "median":
+        target = geoms.area.median()
+    else:
+        target = geoms.union_all().area / len(geoms)
+    if not target > 0:
+        raise ValueError(
+            "source geometries have zero area; cannot infer an h3 resolution"
+        )
+
+    centroid = geoms.union_all().centroid
+    lng, lat = Transformer.from_crs(geoms.crs, 4326, always_xy=True).transform(
+        centroid.x, centroid.y
+    )
+    to_cell = h3.geo_to_h3 if _h3lt4(h3) else h3.latlng_to_cell
+    areas = np.array(
+        [h3.cell_area(to_cell(lat, lng, res), unit="m^2") for res in range(16)]
+    )
+    return int(np.argmin(np.abs(np.log(areas) - np.log(target))))
 
 
 def _check_crs(source_df, target_df):
@@ -112,9 +187,15 @@ def h3fy(source, resolution=6, clip=False, buffer=False, return_geoms=True):
     ----------
     source : geopandas.GeoDataFrame
         GeoDataFrame to transform into a hexagonal grid
-    resolution : int, default=6
+    resolution : int or {"mean", "median", "count"}, default=6
         resolution of output h3 hexgrid.
-        See <https://h3geo.org/docs/core-library/restable> for more information
+        See <https://h3geo.org/docs/core-library/restable> for more information.
+        If a string, the resolution is chosen so the hexagons match the size of
+        the source polygons (see :func:`h3_resolution`):
+
+        - "mean": hexagon area closest to the mean source polygon area
+        - "median": hexagon area closest to the median source polygon area
+        - "count": roughly as many hexagons as there are source polygons
     clip : bool, default=False
         if True, hexagons are clipped by the boundary of the source gdf. Otherwise,
         heaxgons along the boundary will be left intact.
@@ -145,6 +226,8 @@ def h3fy(source, resolution=6, clip=False, buffer=False, return_geoms=True):
         raise ValueError(
             "source geodataframe must have a valid CRS set before using this function"
         )
+    if isinstance(resolution, str):
+        resolution = h3_resolution(source, method=resolution)
     source = source.copy()
     orig_crs = deepcopy(source.crs)
     if clip:
