@@ -216,7 +216,11 @@ def area_interpolate(
     Parameters
     ----------
     source_df : geopandas.GeoDataFrame
+        GeoDataFrame containing source geometries and variables to interpolate.
+        Overlapping or duplicate (non-planar) source geometries are allowed and
+        are weighted according to each variable type; see Notes for details.
     target_df : geopandas.GeoDataFrame
+        GeoDataFrame containing target geometries to interpolate onto.
     extensive_variables : list, optional
         Columns in dataframes for extensive variables
     intensive_variables : list, optional
@@ -297,8 +301,41 @@ def area_interpolate(
 
      w_{i,j} = a_{i,j} / \\sum_k a_{k,j}
 
-    For categorical variables, the estimate returns ratio of presence of each
-    unique category.
+    For categorical variables, the estimate returns the area of each unique
+    category within every target polygon (when ``categorical_frequency=False``)
+    or that area divided by the target polygon's area (when
+    ``categorical_frequency=True``).
+
+    **Overlapping or duplicate source geometries**
+
+    ``area_interpolate`` does not require or enforce that ``source_df`` is
+    planar (non-overlapping), because overlapping geometries may be
+    conceptually valid depending on the application:
+
+    - **Extensive variables**: Each source polygon allocates its value
+      independently to intersecting target polygons, so contributions from
+      overlapping sources are summed. This is appropriate when overlaps
+      represent distinct totals, whereas unintended duplicates or sliver
+      overlaps will double-count values in the overlapping region.
+    - **Intensive variables**: Target weights are normalized by the sum of all
+      source-target intersection areas (:math:`\\sum_k a_{k,j}`), producing an
+      area-weighted average across all overlapping sources covering a target
+      (for example, a target fully covered by two overlapping source polygons
+      such as a public and a private school district receives a 50/50 weighted
+      average). Unintended duplicate geometries give the duplicated polygon
+      additional weight relative to non-duplicated neighbors.
+    - **Categorical variables**: Each intersecting source polygon adds its
+      intersection area to its category total, and when
+      ``categorical_frequency=True`` totals are divided by the geometric area
+      of each target polygon rather than :math:`\\sum_k a_{k,j}`. As a result,
+      overlapping or duplicate source geometries can produce category areas
+      larger than the target polygon and category frequencies that exceed
+      ``1.0`` or sum to more than ``1.0``.
+
+    If your source geometries are expected to form a planar partition without
+    overlaps or duplicates, you can inspect and repair topological issues
+    before interpolation using
+    `geoplanar <https://github.com/sjsrey/geoplanar>`_.
     """
     source_df = source_df.copy()
     target_df = target_df.copy()
