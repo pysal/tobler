@@ -2,7 +2,7 @@ name: tobler
 channels:
   - conda-forge
 dependencies:
-  - python >=3.12
+  - python >=3.13
   - astropy
   - dask
   - dask-geopandas

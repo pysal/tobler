@@ -1,6 +1,6 @@
 # Installation
 
-Currently, tobler supports Python >= [3.12]. Please make sure that you are operating in a Python 3 environment.
+Currently, tobler supports Python >= [3.13]. Please make sure that you are operating in a Python 3 environment.
 
 ## Installing a released version
 
@@ -45,7 +45,7 @@ pixi add --pypi --editable  "tobler @ file://$PWD"
 
 You can also [fork] the [pysal/tobler] repo and create a local clone of your fork. By making changes to your local clone and submitting a pull request to [pysal/tobler], you can contribute to the tobler development.
 
-[3.12]: https://docs.python.org/3.12/
+[3.13]: https://docs.python.org/3.13/
 [miniforge]: https://github.com/conda-forge/miniforge
 [fork]: https://help.github.com/articles/fork-a-repo/
 [pysal/tobler]: https://github.com/pysal/tobler
