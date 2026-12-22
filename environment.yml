@@ -2,22 +2,27 @@ name: tobler
 channels:
   - conda-forge
 dependencies:
-  - python >=3.13
+  - python
+
+  # core
+  - geopandas
+  - joblib
+  - libpysal
+  - numpy
+  - pandas
+  - pip
+  - rasterio
+  - rasterstats
+  - scipy
+  - statsmodels
+  - tqdm
+
+  # plus
   - astropy
   - dask
   - dask-geopandas
-  - geopandas >=1.0
   - h3-py
-  - joblib >=1.4
+  - pointpats
+
+  # interactive
   - jupyterlab
-  - libpysal >=4.10
-  - mapclassify
-  - numpy >=2.0
-  - pandas >=2.2
-  - pip >=26.2
-  - rasterio >=1.4
-  - rasterstats >=0.20
-  - scikit-learn
-  - scipy >=1.13
-  - statsmodels >=0.14
-  - tqdm >=4.67

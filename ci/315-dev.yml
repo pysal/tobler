@@ -3,42 +3,44 @@ channels:
   - conda-forge
 dependencies:
   - python=3.15
-  - astropy
-  - dask
-  - h3-py
+
+  # core
   - joblib
-  - libpysal
-  - mapclassify
-  - numpy
-  - pandas
   - rasterio
   - rasterstats
   - statsmodels
-  - scipy
   - tqdm
-  - pointpats
+
+  # plus
+  - astropy
+  - dask
+  - h3-py
+
+  # testing
   - codecov
   - coverage
   - pytest
   - pytest-cov
   - pytest-mpl
   - pytest-xdist
-  # docs
-  - twine
-  - sphinx>=1.4.3
-  - sphinxcontrib-bibtex
-  - sphinx_bootstrap_theme
-  - linkify-it-py
-  - numpydoc
-  - nbsphinx
+
   - pip
   - pip:
       # dev versions of packages
       - --pre \
         --index-url https://pypi.anaconda.org/scientific-python-nightly-wheels/simple \
         --extra-index-url https://pypi.org/simple
-      - scikit-learn
+
+      # core - PyPI
+      - numpy
+      - pandas
       - scipy
       - shapely
+
+      # core - bleeding edge
       - git+https://github.com/geopandas/geopandas.git@main
+      - git+https://github.com/libpysal/pointpats.git@main
+
+      # plus
       - git+https://github.com/geopandas/dask-geopandas.git@main
+      - git+https://github.com/pysal/pointpats.git@main

@@ -3,28 +3,30 @@ channels:
   - conda-forge
 dependencies:
   - python=3.13
+
+  # core
+  - geopandas=1.1
+  - joblib=1.5
+  - libpysal=4.13
+  - numpy=2.3
+  - pandas=2.3
+  - rasterio=1.5
+  - rasterstats=0.21
+  - scipy=1.16
+  - statsmodels=0.15
+  - tqdm=4.68
+
+  # plus
   - astropy
   - dask
   - dask-geopandas
-  - geopandas=1.0
-  - h3-py
-  - joblib=1.4
-  - jupyterlab
-  - libpysal=4.10
-  - mapclassify
-  - numpy=2.0
-  - pandas=2.3
-  - rasterio=1.4
-  - rasterstats=0.20
-  - scikit-learn
-  - scipy=1.13
-  - statsmodels=0.14
+  - h3-py=4.2
   - pointpats
-  - tqdm=4.67
+
+  # testing
   - codecov
   - coverage
   - pytest
   - pytest-cov
   - pytest-mpl
   - pytest-xdist
-  - twine

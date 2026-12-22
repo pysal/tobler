@@ -1,43 +1,47 @@
-name: test
+name: docs
 channels:
   - conda-forge
 dependencies:
-  - python=3.15
-  - astropy
-  - dask
-  - dask-geopandas
-  - geopandas>=1
-  - h3-py
+  - python
+
+  # core
+  - geopandas
   - joblib
-  - jupyterlab
   - libpysal
   - numpy
   - pandas
   - rasterio
   - rasterstats
-  - scikit-learn
   - scipy
   - statsmodels
   - tqdm
-  - pointpats
-  # docs
-  - numpydoc
-  - nbsphinx
-  - joblib
+
+  # plus
   - astropy
-  - osmnx
+  - dask
+  - dask-geopandas
+  - h3-py
+  - pointpats
+
+  # interactive
+  - jupyterlab
+
+  # docs
   - contextily
-  - myst-parser
-  - sphinx-autodoc2
   - geodatasets
   - lonboard
-  - watermark
+  - osmnx
   - myst-nb
+  - myst-parser
+  - nbsphinx
+  - numpydoc
   - sphinx
   - sphinxcontrib-bibtex
+  - sphinx-autodoc2
   - sphinx-autosummary-accessors
   - sphinx-copybutton
   - sphinx-immaterial
+  - watermark
   - pip
   - pip:
     - pytidycensus

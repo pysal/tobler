@@ -7,16 +7,9 @@ import geopandas
 import numpy as np
 import pandas
 import shapely
-from packaging.version import Version
-from shapely.geometry import Polygon
+from shapely import Polygon
 
 __all__ = ["h3fy", "circumradius"]
-
-
-def _h3lt4(p) -> bool:
-    """Isolate h3 version without importing globally."""
-
-    return Version(p.__version__) < Version("4.0")
 
 
 def circumradius(resolution):
@@ -40,8 +33,6 @@ def circumradius(resolution):
             "You can install it with `conda install h3-py` or "
             "`pip install h3`"
         ) from err
-    if _h3lt4(h3):
-        return h3.edge_length(resolution, "m")
     return h3.average_hexagon_edge_length(resolution, "m")
 
 
@@ -241,29 +232,17 @@ def _to_hex(source, resolution=6, return_geoms=True):
             "`pip install h3`"
         ) from err
 
-    if _h3lt4(h3):
-        polyfill = h3.polyfill
-        kwargs = {"geo_json_conformant": True}
-    else:
-        polyfill = h3.geo_to_cells
-        kwargs = {}
-
     hexids = pandas.Series(
-        list(polyfill(source.__geo_interface__, resolution, **kwargs)),
+        list(h3.geo_to_cells(source.__geo_interface__, resolution)),
         name="hex_id",
     )
 
     if not return_geoms:
         return hexids
 
-    if _h3lt4(h3):
-        polys = hexids.apply(
-            lambda hex_id: Polygon(h3.h3_to_geo_boundary(hex_id, geo_json=True)),
-        )
-    else:
-        polys = hexids.apply(
-            lambda hex_id: shapely.geometry.shape(h3.cells_to_geo([hex_id])),
-        )
+    polys = hexids.apply(
+        lambda hex_id: shapely.geometry.shape(h3.cells_to_geo([hex_id])),
+    )
 
     hexs = geopandas.GeoDataFrame(hexids, geometry=polys.values, crs=4326).set_index(
         "hex_id"
