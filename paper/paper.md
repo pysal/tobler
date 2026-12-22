@@ -32,6 +32,19 @@ authors:
   orcid: "0000-0002-6274-1619"
   equal-contrib: true
   affiliation: 6
+reviewers:
+- github: Zeitsperre
+  given-names: Trevor James
+  surname: Smith
+  orcid: "0000-0001-5393-8359"
+- github: JazHamiltonX22
+  given-names: Jaz
+  surname: Hamilton
+  orcid: 0009-0007-1502-7029
+- github: YahorKliutsuk
+  given-names: Yahor
+  surname: Kliutsuk
+  orcid: "0009-0006-4035-7065"
 bibliography: paper.bib
 affiliations:
 - name: University of California, Irvine
