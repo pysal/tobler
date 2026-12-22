@@ -39,7 +39,7 @@ dependencies:
 
       # core - bleeding edge
       - git+https://github.com/geopandas/geopandas.git@main
-      - git+https://github.com/libpysal/pointpats.git@main
+      - git+https://github.com/pysal/libpysal.git@main
 
       # plus
       - git+https://github.com/geopandas/dask-geopandas.git@main
