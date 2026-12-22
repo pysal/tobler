@@ -9,7 +9,6 @@
 ![PyPI](https://img.shields.io/pypi/v/tobler)
 ![Conda (channel only)](https://img.shields.io/conda/vn/conda-forge/tobler)
 ![GitHub commits since latest release (branch)](https://img.shields.io/github/commits-since/pysal/tobler/latest)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.3386576.svg)](https://doi.org/10.5281/zenodo.3386576)
 [![Discord](https://img.shields.io/badge/Discord-join%20chat-7289da?style=flat&logo=discord&logoColor=cccccc&link=https://discord.gg/he6Y8D2ap3)](https://discord.gg/he6Y8D2ap3)
 
 `tobler` is a python package for areal interpolation, dasymetric mapping, change of
@@ -113,3 +112,38 @@ The project is licensed under the [BSD-3-Clause license](https://github.com/pysa
 Award #1733705 [Neighborhoods in Space-Time Contexts](https://www.nsf.gov/awardsearch/showAward?AWD_ID=1733705&HistoricalAwards=false)
 
 Award #1831615 [Scalable Geospatial Analytics for Social Science Research](https://www.nsf.gov/awardsearch/showAward?AWD_ID=1831615)
+
+## Citations
+
+Recommended citations for `tobler` as a peer-reviewed paper and the software itself.
+
+### Paper (canonical)
+
+[![DOI](https://joss.theoj.org/papers/10.21105/joss.11384/status.svg)](https://doi.org/10.21105/joss.11384)
+
+```bibtex
+@article{
+  pysal-tobler-2026,
+  title={{tobler: Spatial interpolation and areal analysis for Python}},
+  journal={Journal of Open Source Software},
+  author={
+    Knaap, Elijah
+    and Rey, Sergio J.
+    and Cortes, Renan X.
+    and Fleischmann, Martin
+    and Gaboardi, James D.
+    and Arribas-Bel, Daniel
+  }
+  year={2026}
+  volume={11},
+  number={128},
+  pages = {11384}, 
+  doi={10.21105/joss.11384},
+}
+```
+
+### Software
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.3386576.svg)](https://doi.org/10.5281/zenodo.3386576)
+
+Find the appropriate version to cite at https://doi.org/10.5281/zenodo.3386576.
