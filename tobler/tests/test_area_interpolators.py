@@ -10,7 +10,10 @@ from scipy.sparse import csr_matrix
 from shapely.geometry import box
 
 from tobler.area_weighted import area_interpolate, area_interpolate_dask
-from tobler.area_weighted.area_interpolate import _area_tables_binning
+from tobler.area_weighted.area_interpolate import (
+    _area_tables_binning,
+    _area_tables_binning_parallel,
+)
 
 
 def test_area_interpolate_singlecore(datasets):
@@ -171,6 +174,32 @@ def test_area_interpolate_parallel(datasets):
         )
     assert_almost_equal(area.TOT_POP.sum(), 1796856, decimal=0)
     assert_almost_equal(area.pct_poverty.sum(), 2140, decimal=0)
+
+
+@pytest.mark.parametrize("edges", [[0, 1, 4], [0, 1, 2, 3, 4]])
+def test_area_interpolate_parallel_small_source(edges):
+    # fewer source rows than target columns
+    source = geopandas.GeoDataFrame(
+        {"pop": [10.0, 20.0]},
+        geometry=[box(0, 0, 2, 2), box(2, 0, 4, 2)],
+        crs=3857,
+    )
+    n_target = len(edges) - 1
+    target = geopandas.GeoDataFrame(
+        {"a": range(n_target), "b": range(n_target)},
+        geometry=[
+            box(x0, 0, x1, 2) for x0, x1 in zip(edges[:-1], edges[1:], strict=True)
+        ],
+        crs=3857,
+    )
+
+    serial = _area_tables_binning(source, target, spatial_index="auto")
+    parallel = _area_tables_binning_parallel(source, target, n_jobs=2)
+    np.testing.assert_allclose(parallel.toarray(), serial.toarray())
+
+    area = area_interpolate(source, target, extensive_variables=["pop"], n_jobs=2)
+    expected = area_interpolate(source, target, extensive_variables=["pop"])
+    np.testing.assert_allclose(area["pop"], expected["pop"])
 
 
 def test_area_tables_binning(datasets):

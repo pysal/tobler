@@ -89,7 +89,7 @@ def _area_tables_binning_parallel(source_df, target_df, n_jobs=-1):
     df2 = target_df.copy()
 
     # Chunk the largest, ship the smallest in full
-    if df1.shape[0] > df2.shape[1]:
+    if df1.shape[0] > df2.shape[0]:
         to_chunk = df1
         df_full = df2
     else:
@@ -109,7 +109,12 @@ def _area_tables_binning_parallel(source_df, target_df, n_jobs=-1):
             delayed(_index_n_query)(*chunk_pair) for chunk_pair in to_workers
         )
 
-    ids_src, ids_tgt = np.concatenate(worker_out).T
+    # pairs come back as (chunked, full), map them to (source, target)
+    ids_chunk, ids_full = np.concatenate(worker_out).T
+    if to_chunk is df1:
+        ids_src, ids_tgt = ids_chunk, ids_full
+    else:
+        ids_src, ids_tgt = ids_full, ids_chunk
 
     # Intersection + area calculation
     chunks_to_intersection = _chunk_polys(
