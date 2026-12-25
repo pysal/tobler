@@ -54,6 +54,31 @@ def test_area_interpolate_intensive(datasets):
             n_jobs=1,
         )
     assert_almost_equal(area.pct_poverty.sum(), 2140, decimal=0)
+    finite_src = sac1.pct_poverty.replace([np.inf, -np.inf], np.nan).dropna()
+    assert np.isfinite(area.pct_poverty).all()
+    assert (area.pct_poverty >= 0).all()
+    assert (area.pct_poverty <= finite_src.max()).all()
+
+
+def test_area_interpolate_intensive_granular():
+    """Verify per-polygon intensive estimates, not only their sum (#190)."""
+    source = geopandas.GeoDataFrame(
+        {"rate": [10.0, 50.0]},
+        geometry=[box(0, 0, 2, 1), box(2, 0, 4, 1)],
+    )
+    target = geopandas.GeoDataFrame(
+        geometry=[box(0, 0, 2.5, 1), box(2.5, 0, 5, 1), box(6, 0, 7, 1)],
+    )
+    area = area_interpolate(
+        source_df=source,
+        target_df=target,
+        intensive_variables=["rate"],
+        n_jobs=1,
+    )
+    # Target 0: (2.0 * 10 + 0.5 * 50) / 2.5 = 18.0
+    # Target 1: 1.5 overlap with source 1 (rest outside) -> (1.5 * 50) / 1.5 = 50.0
+    # Target 2: disjoint -> 0.0
+    np.testing.assert_allclose(area["rate"].to_numpy(), [18.0, 50.0, 0.0])
 
 
 def test_area_interpolate_categorical(datasets):
