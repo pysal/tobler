@@ -43,9 +43,9 @@ def area_interpolate_dask(
         Columns in `source_dgdf` for intensive variables
         IMPORTANT: currently NOT implemented.
     categorical_variables : list, optional
-        Columns in `source_dgdf` for categorical variables
-        IMPORTANT: categorical variables must be of type `'category[known]'`. This is so
-        all categories are known ahead of time and Dask can run lazily.
+        Columns in `source_dgdf` for categorical variables.
+        Using `'category[known]'` dtype allows Dask to stay completely lazy;
+        otherwise unique categories are computed upfront.
     categorical_frequency : bool, default=True
         If True, `estimates` returns the frequency of each
         value in a categorical variable in every polygon of `target_df` (proportion of
@@ -59,9 +59,9 @@ def area_interpolate_dask(
         columns and target_df geometry as output geometry
     """
     try:
+        import dask
+        import dask.dataframe as dd
         import dask_geopandas
-        from dask.base import tokenize
-        from dask.highlevelgraph import HighLevelGraph
     except ImportError:
         raise ImportError(
             "Area interpolation with Dask requires `dask` and "
@@ -78,20 +78,24 @@ def area_interpolate_dask(
     if extensive_variables is not None:
         raise NotImplementedError(
             "Dask-based interpolation of extensive variables is "
-            "not implemented yet. Please remove intensive variables to "
+            "not implemented yet. Please remove extensive variables to "
             "be able to run the rest."
         )
-    # Categoricals must be Dask's known categorical
+
     if categorical_variables is not None:
         category_vars = []
         for cat_var in categorical_variables:
-            var_names = [f"{cat_var}_{c}" for c in source_dgdf[cat_var].cat.categories]
+            col = source_dgdf[cat_var]
+            if isinstance(col.dtype, pandas.CategoricalDtype) and col.cat.known:
+                categories = col.cat.categories
+            else:
+                categories = col.dropna().unique().compute()
+            var_names = [f"{cat_var}_{c}" for c in categories]
             category_vars.extend(var_names)
     else:
         category_vars = None
+
     # Build tasks by joining pairs of chunks from left/right
-    dsk = {}
-    new_spatial_partitions = []
     parts = geopandas.sjoin(
         source_dgdf.spatial_partitions.to_frame("geometry"),
         target_dgdf.spatial_partitions.to_frame("geometry"),
@@ -100,34 +104,7 @@ def area_interpolate_dask(
     )
     parts_left = np.asarray(parts.index)
     parts_right = np.asarray(parts["index_right"].values)
-    name = "area_interpolate-" + tokenize(target_dgdf, source_dgdf)
-    for i, (l_, r) in enumerate(zip(parts_left, parts_right, strict=True)):
-        dsk[(name, i)] = (
-            id_area_interpolate,
-            (source_dgdf._name, l_),
-            (target_dgdf._name, r),
-            id_col,
-            extensive_variables,
-            intensive_variables,
-            None,
-            True,
-            "auto",
-            1,
-            categorical_variables,
-            category_vars,
-        )
-        lr = source_dgdf.spatial_partitions.iloc[l_]
-        rr = target_dgdf.spatial_partitions.iloc[r]
-        extent = lr.intersection(rr)
-        new_spatial_partitions.append(extent)
-    # Create geometries for new spatial partitions
-    new_spatial_partitions = geopandas.GeoSeries(
-        data=new_spatial_partitions, crs=source_dgdf.crs
-    )
-    # Build Dask graph
-    graph = HighLevelGraph.from_collections(
-        name, dsk, dependencies=[source_dgdf, target_dgdf]
-    )
+
     # Get metadata for the outcome table
     meta = id_area_interpolate(
         source_dgdf._meta,
@@ -142,12 +119,37 @@ def area_interpolate_dask(
         categorical_variables=categorical_variables,
         category_vars=category_vars,
     )
-    # Build output table
-    transferred = dask_geopandas.GeoDataFrame(
-        graph, name, meta, [None] * (len(dsk) + 1), new_spatial_partitions
+
+    out = target_dgdf[[id_col, "geometry"]]
+    if len(parts_left) == 0:
+        if categorical_variables is not None:
+            out = out.assign(**dict.fromkeys(category_vars, np.float64(0.0)))
+        return out
+
+    source_delayed = source_dgdf.to_delayed()
+    target_delayed = target_dgdf.to_delayed()
+    delayed_interpolate = dask.delayed(id_area_interpolate)
+    tasks = [
+        delayed_interpolate(
+            source_delayed[l_],
+            target_delayed[r],
+            id_col,
+            extensive_variables,
+            intensive_variables,
+            None,
+            True,
+            "auto",
+            1,
+            categorical_variables,
+            category_vars,
+        )
+        for l_, r in zip(parts_left, parts_right, strict=True)
+    ]
+    transferred = dask_geopandas.from_dask_dataframe(
+        dd.from_delayed(tasks, meta=meta),
+        geometry="geometry",
     )
     # Merge chunks
-    out = target_dgdf[[id_col, "geometry"]]
     ## Extensive --> Not implemented (DAB: the below does not match single-core)
     """
     if extensive_variables is not None:
@@ -169,8 +171,9 @@ def area_interpolate_dask(
             .agg(dict.fromkeys(category_vars, "sum"))
         )
         out = out.join(out_categorical, on=id_col)
+        cols = out_categorical.columns.tolist()
+        out[cols] = out[cols].fillna(0.0)
         if categorical_frequency is True:
-            cols = out_categorical.columns.tolist()
             out[cols] = out[cols].div(out.area, axis="index")
     return out
 
@@ -252,11 +255,20 @@ def id_area_interpolate(
     estimates[id_col] = target_df[id_col].values
 
     if categorical_variables is not None:
-        category_vars_to_add = []
-        for category_var in category_vars:
-            if category_var not in estimates.columns:
-                category_vars_to_add.append(category_var)
-        estimates = estimates.join(
-            pandas.DataFrame(index=estimates.index, columns=category_vars_to_add)
-        )
+        category_vars_to_add = [
+            category_var
+            for category_var in category_vars
+            if category_var not in estimates.columns
+        ]
+        if category_vars_to_add:
+            estimates = estimates.join(
+                pandas.DataFrame(
+                    0.0,
+                    index=estimates.index,
+                    columns=category_vars_to_add,
+                    dtype=np.float32,
+                )
+            )
+        estimates[category_vars] = estimates[category_vars].astype(np.float32)
+        estimates = estimates[[*category_vars, id_col, "geometry"]]
     return estimates
