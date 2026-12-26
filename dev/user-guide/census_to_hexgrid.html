@@ -837,13 +837,13 @@
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Author: author: eli knaap
 
-Last updated: 2026-12-05
+Last updated: 2026-12-26
 
 Python implementation: CPython
-Python version       : 3.14.10
+Python version       : 3.14.11
 IPython version      : 9.19.1
 
-tobler   : 0.14.2.dev7+gdcd725b53
+tobler   : 0.15.1.dev2+g1f63e2a4c
 geopandas: 1.2.1
 </code></pre></div>
 </div>
@@ -891,7 +891,7 @@ or<br />
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/69fd73cd4298e9b42f3a9ccd86a7c6b1456b3c227ade13bd296fb4840add8a33.png" src="../_images/69fd73cd4298e9b42f3a9ccd86a7c6b1456b3c227ade13bd296fb4840add8a33.png" />
+<img alt="../_images/2517ff7f157956eed0832aebbf10f2509764615deee3baa20fad4a1a6898e51e.png" src="../_images/2517ff7f157956eed0832aebbf10f2509764615deee3baa20fad4a1a6898e51e.png" />
 </div>
 </div>
 <p>By altering the <code class="docutils literal notranslate"><span class="pre">resolution</span></code> parameter, we can generate grids using hexes of various sizes</p>
@@ -916,7 +916,7 @@ or<br />
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/435b8e843a0080e338120c2da155234d3d04823bdee327fad9854bef4c466e3d.png" src="../_images/435b8e843a0080e338120c2da155234d3d04823bdee327fad9854bef4c466e3d.png" />
+<img alt="../_images/fe2533997a2ff0e655837d9b22f69d7c859e6cd7cf88d9988a1bb203fe3bd7a3.png" src="../_images/fe2533997a2ff0e655837d9b22f69d7c859e6cd7cf88d9988a1bb203fe3bd7a3.png" />
 </div>
 </div>
 <p>and by using the <code class="docutils literal notranslate"><span class="pre">clip</span></code> parameter, we can ensure that the hexgrid is does not extend beyond the borders of the input geodataframe</p>
@@ -941,7 +941,7 @@ or<br />
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Text(0.5, 1.0, 'h3fy with clip')
 </code></pre></div>
 </div>
-<img alt="../_images/0b7127ea169e2659724d6cb20075f84084bb66e41f85de323fea9164422b22c2.png" src="../_images/0b7127ea169e2659724d6cb20075f84084bb66e41f85de323fea9164422b22c2.png" />
+<img alt="../_images/2db521fbc2840681ea887c429c6e961a25f324b3479d30ae70ed8a88b1b1f67a.png" src="../_images/2db521fbc2840681ea887c429c6e961a25f324b3479d30ae70ed8a88b1b1f67a.png" />
 </div>
 </div>
 <p>Notice, though, that we still have some sharp hexagonal edges, meaning the hexagon doesn’t <em>fully</em> cover the original source polygons. To force full coverage, we can use the <code class="docutils literal notranslate"><span class="pre">buffer</span></code> keyword (or, optionally, both <code class="docutils literal notranslate"><span class="pre">buffer</span></code> and <code class="docutils literal notranslate"><span class="pre">clip</span></code>).</p>
@@ -961,7 +961,7 @@ or<br />
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Text(0.5, 1.0, 'h3fy with buffer &amp; clip')
 </code></pre></div>
 </div>
-<img alt="../_images/bb0b7aaad079ed5d7c011c2cfb4800548b41d669c66c615f097c9ee1d0cf831e.png" src="../_images/bb0b7aaad079ed5d7c011c2cfb4800548b41d669c66c615f097c9ee1d0cf831e.png" />
+<img alt="../_images/e379983b5f05439378621d867b307962dc07f63fbf62c37892b9c79f56f7babf.png" src="../_images/e379983b5f05439378621d867b307962dc07f63fbf62c37892b9c79f56f7babf.png" />
 </div>
 </div>
 <h2 id="interpolating-to-a-hexgrid">Interpolating to a hexgrid<a class="headerlink" href="#interpolating-to-a-hexgrid" title="Link to this heading">¶</a></h2>
@@ -1004,7 +1004,7 @@ or<br />
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Text(0.5, 0.98, 'Spatial Interpolation with the PySAL $\\mathtt{tobler}$ package')
 </code></pre></div>
 </div>
-<img alt="../_images/358e1f5c3eafc021ba252d7876c15eeb32f585bae4d73b8d56b44642daeaed3e.png" src="../_images/358e1f5c3eafc021ba252d7876c15eeb32f585bae4d73b8d56b44642daeaed3e.png" />
+<img alt="../_images/797688ad1a2e371e29bd1c7a65dca4320e55edb52639e340d3cf611831f89ca1.png" src="../_images/797688ad1a2e371e29bd1c7a65dca4320e55edb52639e340d3cf611831f89ca1.png" />
 </div>
 </div>
 <h2 id="dealing-with-nan-values">Dealing with NaN Values<a class="headerlink" href="#dealing-with-nan-values" title="Link to this heading">¶</a></h2>
@@ -1047,13 +1047,13 @@ or<br />
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>/home/runner/micromamba/envs/test/lib/python3.14/site-packages/tobler/area_weighted/area_interpolate.py:351: UserWarning: nan values in variable: PER_BLACK, replacing with None
+<div class="output stderr highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>/home/runner/micromamba/envs/docs/lib/python3.14/site-packages/tobler/area_weighted/area_interpolate.py:351: UserWarning: nan values in variable: PER_BLACK, replacing with None
   vals = _nan_check(source_df, variable, fill_value=fill_nan)
-/home/runner/micromamba/envs/test/lib/python3.14/site-packages/tobler/area_weighted/area_interpolate.py:351: UserWarning: nan values in variable: PER_BLACK, replacing with 0.0
+/home/runner/micromamba/envs/docs/lib/python3.14/site-packages/tobler/area_weighted/area_interpolate.py:351: UserWarning: nan values in variable: PER_BLACK, replacing with 0.0
   vals = _nan_check(source_df, variable, fill_value=fill_nan)
-/home/runner/micromamba/envs/test/lib/python3.14/site-packages/tobler/area_weighted/area_interpolate.py:351: UserWarning: nan values in variable: PER_BLACK, replacing with 0.2803338034790785
+/home/runner/micromamba/envs/docs/lib/python3.14/site-packages/tobler/area_weighted/area_interpolate.py:351: UserWarning: nan values in variable: PER_BLACK, replacing with 0.2803338034790785
   vals = _nan_check(source_df, variable, fill_value=fill_nan)
-/home/runner/micromamba/envs/test/lib/python3.14/site-packages/tobler/area_weighted/area_interpolate.py:351: UserWarning: nan values in variable: PER_BLACK, replacing with 0.1
+/home/runner/micromamba/envs/docs/lib/python3.14/site-packages/tobler/area_weighted/area_interpolate.py:351: UserWarning: nan values in variable: PER_BLACK, replacing with 0.1
   vals = _nan_check(source_df, variable, fill_value=fill_nan)
 </code></pre></div>
 </div>
