@@ -317,3 +317,20 @@ def test_area_interpolate_fill_nan_invalid_strategy(variable_kind):
             fill_nan="mode",
             **kwargs,
         )
+
+
+@pytest.mark.parametrize(
+    ("fill_nan", "expected"),
+    [("mean", [1.0, 2.0, 3.0]), ("max", [1.0, 3.0, 3.0]), (None, [1.0, np.nan, 3.0])],
+)
+def test_area_interpolate_fills_inf_from_finite_values(fill_nan, expected):
+    zones = geopandas.GeoDataFrame(
+        {"value": [1.0, np.inf, 3.0]},
+        geometry=[box(i, 0, i + 1, 1) for i in range(3)],
+        crs="EPSG:3857",
+    )
+    with pytest.warns(UserWarning, match="inf values in variable: value"):
+        result = area_interpolate(
+            zones, zones, intensive_variables=["value"], fill_nan=fill_nan
+        )
+    np.testing.assert_allclose(result["value"], expected)

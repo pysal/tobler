@@ -58,7 +58,7 @@ def _nan_check(df, column, fill_value=0.0):
                 "fill_value should be either None, a numeric value, or "
                 "one of 'mean', 'median', 'max', or 'min'"
             )
-        fill_value = values.agg(fill_value)
+        fill_value = values.replace([np.inf, -np.inf], np.nan).agg(fill_value)
     if values.isna().any():
         warn(
             f"nan values in variable: {column}, replacing with {fill_value}",
@@ -81,12 +81,14 @@ def _inf_check(vals, column, fill_value=0.0):
                 "fill_value should be either None, a numeric value, or "
                 "one of 'mean', 'median', 'max', or 'min'"
             )
-        fill_value = values.agg(fill_value)
+        fill_value = values.replace([np.inf, -np.inf], np.nan).agg(fill_value)
     if np.isinf(values).any():
         warn(
             f"inf values in variable: {column}, replacing with {fill_value}",
             stacklevel=2,
         )
+    if fill_value is None:
+        fill_value = np.nan
     return values.replace([np.inf, -np.inf], fill_value).values
 
 
