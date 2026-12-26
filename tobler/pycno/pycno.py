@@ -164,10 +164,10 @@ def pycno(
             # Create zone mask from feature_array
             mask = masked_where(feature_array == idx, feature_array).mask
             # Work out the correction factor
-            correct = val / nansum(data[mask])
-            if correct != 0.0:
+            total = nansum(data[mask])
+            if total != 0.0:
                 # Apply correction
-                data[mask] *= correct
+                data[mask] *= val / total
 
         return data
 

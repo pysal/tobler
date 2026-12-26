@@ -1,8 +1,10 @@
 """test interpolation functions."""
 
+import geopandas
 import pytest
 from astropy.utils.exceptions import AstropyUserWarning
 from numpy.testing import assert_almost_equal
+from shapely import box
 
 from tobler.pycno import pycno_interpolate
 
@@ -33,3 +35,13 @@ def test_custom_index(datasets):
             source_df=sac1, target_df=sac2, variables=["TOT_POP"], cellsize=500
         )
     assert_almost_equal(pyc.TOT_POP.sum(), 1794618.503, decimal=1)
+
+
+def test_zero_zone_stays_empty():
+    zones = geopandas.GeoDataFrame(
+        {"pop": [0.0, 10.0, 20.0]},
+        geometry=[box(i, 0, i + 1, 1) for i in range(3)],
+        crs=3857,
+    )
+    pyc = pycno_interpolate(zones, zones, ["pop"], cellsize=0.1, handle_null=False)
+    assert_almost_equal(pyc["pop"].tolist(), [0, 10, 20])
