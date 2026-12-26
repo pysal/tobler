@@ -190,7 +190,6 @@ def id_area_interpolate(
 ):
     """Light wrapper around single-core area interpolation for distributed workers.
 
-
     Parameters
     ----------
     source_df : geopandas.GeoDataFrame

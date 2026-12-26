@@ -20,7 +20,7 @@ from numpy import (
 from numpy import round as _round
 from numpy.ma import masked_invalid, masked_where
 from pandas import DataFrame
-from rasterio.features import rasterize
+from rasterio.features import geometry_mask, rasterize
 
 __all__ = ["pycno_interpolate"]
 
@@ -220,7 +220,6 @@ def save_pycno(pycno_array, transform, crs, filestring, driver="GTiff"):
     driver : str, optional
         Format for output raster, by default ``"GTiff"``.
     """
-    import rasterio
 
     # Save raster
     new_dataset = rasterio.open(
@@ -257,8 +256,6 @@ def extract_values(pycno_array, gdf, transform):
     pandas.Series
         Target estimates.
     """
-    from numpy import nansum
-    from rasterio.features import geometry_mask
 
     estimates = []
     # Iterate through geodataframe and extract values
