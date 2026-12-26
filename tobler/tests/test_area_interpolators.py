@@ -317,3 +317,41 @@ def test_area_interpolate_fill_nan_invalid_strategy(variable_kind):
             fill_nan="mode",
             **kwargs,
         )
+
+
+def test_area_interpolate_overlapping_source_geometries():
+    """Verify overlapping/duplicate source geometry behavior across variable types."""
+    # Two identical overlapping unit-square source polygons covering one unit target.
+    source = geopandas.GeoDataFrame(
+        {
+            "count": [100.0, 200.0],
+            "rate": [80.0, 60.0],
+            "cat_diff": ["public", "private"],
+            "cat_same": ["a", "a"],
+        },
+        geometry=[box(0, 0, 1, 1), box(0, 0, 1, 1)],
+        crs="EPSG:3857",
+    )
+    target = geopandas.GeoDataFrame(
+        geometry=[box(0, 0, 1, 1)],
+        crs="EPSG:3857",
+    )
+
+    result = area_interpolate(
+        source_df=source,
+        target_df=target,
+        extensive_variables=["count"],
+        intensive_variables=["rate"],
+        categorical_variables=["cat_diff", "cat_same"],
+        categorical_frequency=True,
+    )
+
+    # Extensive variables sum contributions from all overlapping sources.
+    np.testing.assert_allclose(result["count"].to_numpy(), [300.0])
+    # Intensive variables take an area-weighted average across overlapping sources.
+    np.testing.assert_allclose(result["rate"].to_numpy(), [70.0])
+    # Categorical frequencies divide by target area, so overlapping sources can
+    # exceed 1.0 individually or sum to more than 1.0.
+    np.testing.assert_allclose(result["cat_diff_public"].to_numpy(), [1.0])
+    np.testing.assert_allclose(result["cat_diff_private"].to_numpy(), [1.0])
+    np.testing.assert_allclose(result["cat_same_a"].to_numpy(), [2.0])
